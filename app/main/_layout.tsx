@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Tabs, usePathname } from 'expo-router';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useCart } from '../../contexts/CartContext';
 
 function MainHeader() {
   return (
@@ -20,9 +21,15 @@ function MainHeader() {
 }
 
 export default function MainLayout() {
+  const { state } = useCart();
+  const pathname = usePathname();
+
   return (
     <SafeAreaView className='flex-1 bg-white'>
-      <MainHeader />
+      {pathname !== '/main/cart' && pathname !== '/main/profile' && (
+        <MainHeader />
+      )}
+      {/* Hide header on /cart page */}
       <Tabs
         screenOptions={{
           headerShown: false,
@@ -64,11 +71,20 @@ export default function MainLayout() {
           options={{
             title: 'Корзина',
             tabBarIcon: ({ color, focused }) => (
-              <Ionicons
-                name={focused ? 'basket' : 'basket-outline'}
-                size={24}
-                color={color}
-              />
+              <View className='relative'>
+                <Ionicons
+                  name={focused ? 'basket' : 'basket-outline'}
+                  size={24}
+                  color={color}
+                />
+                {state.totalItems > 0 && (
+                  <View className='absolute -top-1 -right-1 bg-red-500 rounded-full min-w-[18px] h-[18px] flex items-center justify-center'>
+                    <Text className='text-white text-xs font-bold'>
+                      {state.totalItems > 99 ? '99+' : state.totalItems}
+                    </Text>
+                  </View>
+                )}
+              </View>
             ),
           }}
         />

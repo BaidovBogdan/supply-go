@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { CompactProductCard } from '../../components/catalog/CompactProductCard';
 import { ProductCard } from '../../components/catalog/ProductCard';
+import { ProductCardSecond } from '../../components/catalog/ProductCardSecond';
 import { ProductDetailModal } from '../../components/catalog/ProductDetailModal';
 import { CATEGORIES, PRODUCTS, SORT_OPTIONS } from '../../data/products';
 import { Product } from '../../types/product';
@@ -20,6 +21,7 @@ export default function CatalogScreen() {
   const [sortOption, setSortOption] = useState('name');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
+  const [cardView, setCardView] = useState<'grid' | 'list'>('grid');
 
   // Дебаунс для поиска
   useEffect(() => {
@@ -93,14 +95,22 @@ export default function CatalogScreen() {
   const renderProduct = useCallback(
     ({ item }: { item: Product }) => (
       <View className='px-4'>
-        <ProductCard
-          product={item}
-          onAddToCart={handleAddToCart}
-          onProductPress={handleProductPress}
-        />
+        {cardView === 'grid' ? (
+          <ProductCard
+            product={item}
+            onAddToCart={handleAddToCart}
+            onProductPress={handleProductPress}
+          />
+        ) : (
+          <ProductCardSecond
+            product={item}
+            onAddToCart={handleAddToCart}
+            onProductPress={handleProductPress}
+          />
+        )}
       </View>
     ),
-    [handleAddToCart, handleProductPress]
+    [handleAddToCart, handleProductPress, cardView]
   );
 
   const headerComponent = useMemo(
@@ -190,9 +200,41 @@ export default function CatalogScreen() {
           ))}
         </ScrollView>
 
-        <Text className='text-lg font-bold text-gray-900 mb-3'>
-          Все товары ({filteredAndSortedProducts.length})
-        </Text>
+        <View className='flex-row justify-between items-center mb-3'>
+          <Text className='text-lg font-bold text-gray-900'>
+            Все товары ({filteredAndSortedProducts.length})
+          </Text>
+          <View className='flex-row'>
+            <TouchableOpacity
+              onPress={() => setCardView('grid')}
+              className={`w-8 h-8 rounded-lg mr-2 flex items-center justify-center ${
+                cardView === 'grid' ? 'bg-blue-500' : 'bg-gray-200'
+              }`}
+            >
+              <Text
+                className={`text-lg ${
+                  cardView === 'grid' ? 'text-white' : 'text-gray-600'
+                }`}
+              >
+                ⊞
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setCardView('list')}
+              className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                cardView === 'list' ? 'bg-blue-500' : 'bg-gray-200'
+              }`}
+            >
+              <Text
+                className={`text-lg ${
+                  cardView === 'list' ? 'text-white' : 'text-gray-600'
+                }`}
+              >
+                ☰
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
       </View>
     ),
     [
@@ -203,6 +245,7 @@ export default function CatalogScreen() {
       selectedCategory,
       sortOption,
       filteredAndSortedProducts.length,
+      cardView,
     ]
   );
 
@@ -230,11 +273,11 @@ export default function CatalogScreen() {
 
   const getItemLayout = useCallback(
     (data: any, index: number) => ({
-      length: 200, // примерная высота карточки
-      offset: 200 * index,
+      length: cardView === 'grid' ? 200 : 120, // примерная высота карточки
+      offset: (cardView === 'grid' ? 200 : 120) * index,
       index,
     }),
-    []
+    [cardView]
   );
 
   const contentContainerStyle = useMemo(() => ({ paddingBottom: 42 }), []);
